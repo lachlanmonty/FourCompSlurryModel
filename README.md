@@ -3,6 +3,63 @@
 
 Python implementation of the [4-Component Slurry Model](https://www.ksb.com/en-us/services/service-for-slurry-pumps/hydraulic-lab).
 
+## Quick start
+
+From the repository root, run these commands in a Python 3.10+ virtual environment.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+The calculation uses NumPy. Matplotlib renders the demo and its integration test.
+Open [demo.ipynb](demo.ipynb) in a Jupyter environment for the velocity sweep.
+
+```python
+from src.FourCompSlurryModel import pressure_gradient
+
+result = pressure_gradient(
+    4.5, D=0.489, e=2e-6, Ss=2.65, Cv=0.20,
+    Xf=0.25, Xp=0.25, Xh=0.25, Xs=0.25,
+    d50_h=0.00068, mu_l=0.001307,
+)
+print(result["i_m"])  # approximately 0.06075 m/m
+```
+
+Pass a speed in m/s or a sequence of speeds as the first argument. Use metres
+for pipe diameter, roughness and particle diameter, and Pa.s for viscosity.
+Specify the four solids fractions as proportions summing to one. Omit
+`d50_h` when the heterogeneous fraction is absent. The result contains
+`i_m`, the sum of `i_f`, `delta_i_p`, `delta_i_h` and `delta_i_s`, plus
+the component deposition estimates `Vsm_h` and `Vsm_s` in m/s.
+
+This calculation covers horizontal friction with a Newtonian carrier.
+It warns when any speed is below an active component deposition estimate.
+The estimates are a screening check. GIW excludes flow below stationary
+deposition from the model's validity range (page 41).
+
+## Checking the GIW examples
+
+[Reference slides](ref/GIW%204-Component%20Model%20Summary%202022-09-03.pdf)
+pages 30-37 supply eight plots covering seven distinct mixtures. Pages 30
+and 34 repeat the same case. [Test data](tests/giw.csv) records the four
+fraction weights and approximate black-curve readings at 4.5, 6 and 7.5 m/s.
+Equal weights give exact thirds where the slides display 0.33.
+
+The tests use approximate water properties at 10 degrees C (Sl = 1,
+mu_l = 0.001307 Pa.s). The calculated page 30 mixture gravity is 1.330
+versus 1.328 on the slide. The original notebook's 20 degree C case
+is also checked separately, including its rounded particle diameter.
+
+The comparison tolerances are 0.003 m/m for totals and 0.0015 m/m for
+page 30 component annotations. These are project regression thresholds
+for approximate graph readings and property differences. They do not
+establish predictive accuracy. The tests also check the numerical
+solver, high velocities, invalid inputs and headless notebook rendering.
+GitHub Actions runs the suite on pushes and pull requests.
+
+## Flow regimes
+
 ![friction-loss](ref/friction-loss.png)
 The four slurry flow regimes are:
 
