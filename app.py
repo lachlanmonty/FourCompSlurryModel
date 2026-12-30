@@ -159,9 +159,21 @@ with calculator:
         parameter, _, unit = label.partition(" (")
         rows.append((parameter, value, unit.removesuffix(")") or "—"))
     summary = pd.DataFrame(rows, columns=["Parameter", "Value", "Unit"])
-    display_values = summary["Value"].map(
-        lambda a: "—" if pd.isna(a) else str(a) if isinstance(a, bool) else f"{a:.6g}"
-    )
+    display_values = []
+    for parameter, value, unit in rows:
+        places = {"m/s": 2, "mPa·s": 3, "m/m": 4}.get(unit, 2)
+        if parameter == "Reynolds number":
+            places = 0
+        elif parameter == "Darcy friction factor":
+            places = 5
+        if pd.isna(value):
+            display_values.append("—")
+        elif isinstance(value, (bool, np.bool_)):
+            display_values.append("Yes" if value else "No")
+        elif value != 0 and round(float(value), places) == 0:
+            display_values.append(f"{value:.2e}")
+        else:
+            display_values.append(f"{value:,.{places}f}")
     st.table(summary.assign(Value=display_values).set_index("Parameter"))
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer,engine="openpyxl") as writer:
