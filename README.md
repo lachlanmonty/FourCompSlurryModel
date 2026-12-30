@@ -5,10 +5,37 @@ Python implementation of the [4-Component Slurry Model](https://www.ksb.com/en-u
 
 ## Quick start
 
-From the repository root, run these commands in a Python 3.10+ virtual environment.
+With Python 3.10 or later, open a terminal in the repository root.
+Create a virtual environment once with `python -m venv .venv`.
+Activate it with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell
+or `source .venv/bin/activate` on macOS and Linux.
 
 ```sh
 python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.address localhost
+```
+
+Open the local URL printed in the terminal if your browser doesn't open
+automatically. Press Ctrl+C in the terminal to stop the calculator.
+
+## Using the calculator
+
+The initial PSD is synthetic and reproduces the page 30 component inputs.
+Paste two numeric columns (µm and cumulative percent passing). Use 25 for 25%, with one solids density.
+The app interpolates passing linearly against log size, including the midpoint
+of passing within the heterogeneous band for its median. Outside the measured
+range only 0% and 100% tails are extended. The mass and volume selector reinterprets the entered
+percentage. Export the current calculation before closing the browser.
+
+Water head uses 9.81 kPa/m (GIW slide 12). Terminal velocity refers to the
+0.015 D reference particle in the existing V100 correlation, not the maximum
+particle size or a recommended transport speed. Scope is horizontal friction only.
+
+## Tests and Python example
+
+Run the tests from the repository root with the environment activated.
+
+```sh
 python -m unittest discover -s tests -v
 ```
 

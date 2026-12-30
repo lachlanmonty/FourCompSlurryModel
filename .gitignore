@@ -1,3 +1,16 @@
+# Local launcher and environment
+/Run Slurry Model.bat
+.venv/
+.env
+.streamlit/secrets.toml
 
-*.pyc
-.ipynb_checkpoints/demo-checkpoint.ipynb
+# Python and Jupyter caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local editor and OS metadata
+/.vscode/
+.DS_Store
+Thumbs.db
